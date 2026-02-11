@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refinador de Prompts</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; resize: vertical; box-sizing: border-box; }
+        button { width: 100%; background: #1a73e8; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #1557b0; }
+        #res { margin-top: 20px; padding: 15px; background: #f8f9fa; border-left: 5px solid #1a73e8; display: none; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🪄 Auxiliar de Prompts</h2>
+        <label>Prompt Original:</label>
+        <textarea id="p_orig" rows="5"></textarea>
+        
+        <label>Instruções de Ajuste:</label>
+        <textarea id="inst" rows="3"></textarea>
+        
+        <button onclick="enviar()">Refinar Prompt</button>
+        
+        <div id="res"></div>
+    </div>
+
+    <script>
+        async function enviar() {
+            const resDiv = document.getElementById('res');
+            resDiv.style.display = 'block';
+            resDiv.innerText = 'Processando...';
+
+            const payload = {
+                prompt_original: document.getElementById('p_orig').value,
+                instrucoes: document.getElementById('inst').value
+            };
+
+            try {
+                const response = await fetch('https://auxiliar-prompt-99552054910.us-central1.run.app', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                resDiv.innerText = data.resultado || "Erro: " + data.erro;
+            } catch (err) {
+                resDiv.innerText = 'Erro ao conectar com a Cloud Function.';
+            }
+        }
+    </script>
+</body>
+</html>
